@@ -2,6 +2,7 @@ const multer = require('multer')
 const path = require('node:path')
 const { randomUUID } = require('node:crypto')
 const { PutObjectCommand, S3Client } = require('@aws-sdk/client-s3')
+const sharp = require('sharp')
 
 const region = process.env.AWS_REGION || 'eu-north-1'
 const bucket = process.env.AWS_BUCKET_NAME || 'chaya-site-uploads-2026'
@@ -16,13 +17,13 @@ const s3 = new S3Client({
 })
 
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|gif|webp|mp4|webm|quicktime/
-  const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase())
-  const mimetype = allowedTypes.test(file.mimetype)
+  const extension = path.extname(file.originalname).toLowerCase()
+  const isImage = file.mimetype.startsWith('image/') ||
+    /\.(jpe?g|png|gif|webp|avif|bmp|tiff?)$/.test(extension)
+  const isVideo = file.mimetype.startsWith('video/') ||
+    /\.(mp4|webm|mov|qt)$/.test(extension)
 
-  if (mimetype && extname) {
-    return cb(null, true)
-  }
+  if (isImage || isVideo) return cb(null, true)
   cb(new Error('פורמט קובץ לא תקין. אנא העלה תמונה או וידאו'))
 }
 
@@ -34,12 +35,20 @@ const parser = multer({
 
 const uploadFilesToS3 = async (files) => {
   for (const file of files) {
-    const key = `uploads/${randomUUID()}${path.extname(file.originalname).toLowerCase()}`
+    const isImage = file.mimetype.startsWith('image/') ||
+      /\.(jpe?g|png|gif|webp|avif|bmp|tiff?)$/i.test(file.originalname)
+    const body = isImage
+      ? await sharp(file.buffer).webp({ quality: 90 }).toBuffer()
+      : file.buffer
+    const extension = isImage ? '.webp' : path.extname(file.originalname).toLowerCase()
+    const contentType = isImage ? 'image/webp' : file.mimetype
+    const key = `uploads/${randomUUID()}${extension}`
+
     await s3.send(new PutObjectCommand({
       Bucket: bucket,
       Key: key,
-      Body: file.buffer,
-      ContentType: file.mimetype
+      Body: body,
+      ContentType: contentType
     }))
 
     file.location = `https://${bucket}.s3.${region}.amazonaws.com/${key}`

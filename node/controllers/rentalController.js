@@ -107,7 +107,7 @@ const buildGroupsWithDates = async (eventDate, groups) => {
 }
 
 const getAllRentals = async (req, res) => {
-  const query = req.user.role === 'admin'
+  const query = req.user.role === 'admin' && req.query.mine !== 'true'
     ? {}
     : { user: req.user._id }
 

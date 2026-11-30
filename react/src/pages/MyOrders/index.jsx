@@ -9,7 +9,7 @@ import stopIcon from '../../assets/icons/stop.gif'
 import cancelledIcon from '../../assets/icons/invalid (1).gif'
 import addIcon from '../../assets/icons/add.gif'
 import verifiedIcon from '../../assets/icons/verified.gif'
-import { formatHebrewDate } from '../../utils/dateLabels'
+import { formatGregorianDate, formatHebrewCalendarDate, formatHebrewDate } from '../../utils/dateLabels'
 
 const STATUS_LABELS = {
   pending: 'נשלחה לאישור',
@@ -37,6 +37,20 @@ const formatDate = (value) => {
   return formatHebrewDate(value)
 }
 
+const formatEventDate = (value) => {
+  if (!value) return ''
+  const gregorianDate = formatGregorianDate(value)
+  const hebrewDate = formatHebrewCalendarDate(value)
+  return hebrewDate ? `${gregorianDate} | ${hebrewDate}` : gregorianDate
+}
+
+const codeCollator = new Intl.Collator('he', { numeric: true, sensitivity: 'base' })
+const sortByItemCode = (items = []) => [...items].sort((left, right) => {
+  const leftCode = left.item?.code || left.item?.title || ''
+  const rightCode = right.item?.code || right.item?.title || ''
+  return codeCollator.compare(String(leftCode), String(rightCode))
+})
+
 const addDaysToDate = (date, days) => {
   const result = new Date(`${date}T12:00:00`)
   result.setDate(result.getDate() + days)
@@ -55,7 +69,7 @@ const MyOrders = () => {
     setLoading(true)
     setError('')
     try {
-      const response = await api.get('rentals')
+      const response = await api.get('rentals', { params: { mine: true } })
       setRentals(response.data)
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'לא ניתן לטעון הזמנות')
@@ -172,7 +186,7 @@ const MyOrders = () => {
           <li key={rental._id} className='order-card'>
             <div className='order-header'>
               <div>
-                <h2>אירוע ב-{formatDate(rental.eventDate)}</h2>
+                <h2>אירוע ב-{formatEventDate(rental.eventDate)}</h2>
                 <p className='order-status-label'><strong>סטטוס:</strong> <span className={`status-badge status-${rental.status}`}>{STATUS_LABELS[rental.status] || rental.status}</span></p>
               </div>
               {rental.status === 'pending' && (
@@ -232,29 +246,37 @@ const MyOrders = () => {
             </section>
 
 
-            {rental.groups?.map((group, index) => (
-              <div key={`${rental._id}-${index}`} className='order-group'>
-                <p><strong>איסוף:</strong> {formatDate(group.pickupDate)} | <strong>החזרה:</strong> {formatDate(group.returnDate)}</p>
-                <ul className='order-items-list'>
-                  {group.items?.map((entry) => (
-                    <li key={entry.item?._id || entry.item} className='order-item-row'>
-                      <div className='order-item-image-wrap'>
-                        {entry.item?.images?.[0] && (
-                          <img src={getUploadUrl(entry.item.images[0])} alt={entry.item.code || entry.item.title || 'פריט'} className='order-item-image' />
-                        )}
-                      </div>
-                      <div className='order-item-text'>
-                        <h4>{entry.item?.code || entry.item?.title || 'פריט'}</h4>
-                        <p>{entry.item?.category}{entry.item?.subcategory && ` > ${entry.item.subcategory}`}</p>
-                        {entry.item?.size && <p>גודל: {entry.item.size}</p>}
-                        {entry.item?.material && <p>חומר: {entry.item.material}</p>}
-                        <p>כמות: {entry.quantity}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+            <details className='order-products-details'>
+              <summary>
+                <span>רשימת מוצרים</span>
+                <span>{rental.groups?.reduce((total, group) => total + (group.items?.length || 0), 0) || 0} פריטים</span>
+              </summary>
+              <div className='order-products-content'>
+                {rental.groups?.map((group, index) => (
+                  <div key={`${rental._id}-${index}`} className='order-group'>
+                    <p><strong>איסוף:</strong> {formatDate(group.pickupDate)} | <strong>החזרה:</strong> {formatDate(group.returnDate)}</p>
+                    <ul className='order-items-list'>
+                      {sortByItemCode(group.items)?.map((entry) => (
+                        <li key={entry.item?._id || entry.item} className='order-item-row'>
+                          <div className='order-item-image-wrap'>
+                            {entry.item?.images?.[0] && (
+                              <img src={getUploadUrl(entry.item.images[0])} alt={entry.item.code || entry.item.title || 'פריט'} className='order-item-image' />
+                            )}
+                          </div>
+                          <div className='order-item-text'>
+                            <h4>{entry.item?.code || entry.item?.title || 'פריט'}</h4>
+                            <p>{entry.item?.category}{entry.item?.subcategory && ` > ${entry.item.subcategory}`}</p>
+                            {entry.item?.size && <p>גודל: {entry.item.size}</p>}
+                            {entry.item?.material && <p>חומר: {entry.item.material}</p>}
+                            <p>כמות: {entry.quantity}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
-            ))}
+            </details>
           </li>
         ))}
       </ul>

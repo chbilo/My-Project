@@ -20,6 +20,7 @@ const ItemCard = ({
   const { addItem } = useContext(CartContext)
   const [selectedItemId, setSelectedItemId] = useState(product.items[0]._id)
   const [imageIndex, setImageIndex] = useState({})
+  const [isImageHovered, setIsImageHovered] = useState(false)
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
   const item = product.items.find((variant) => variant._id === selectedItemId) || product.items[0]
@@ -40,6 +41,19 @@ const ItemCard = ({
   const canAddToCart = !!user && !unavailable && maxQuantity > 0
   const currentImage = item.images?.[currentImageIndex]
   const totalImages = item.images?.length || 0
+
+  useEffect(() => {
+    if (!isImageHovered || totalImages < 2) return
+
+    const intervalId = window.setInterval(() => {
+      setImageIndex((prev) => ({
+        ...prev,
+        [item._id]: ((prev[item._id] || 0) + 1) % totalImages
+      }))
+    }, 3000)
+
+    return () => window.clearInterval(intervalId)
+  }, [isImageHovered, item._id, totalImages])
 
   const goToPreviousImage = () => {
     setImageIndex((prev) => ({
@@ -85,7 +99,11 @@ const ItemCard = ({
       </div>
       {currentImage && (
         <div className='item-card-images'>
-          <div className='item-image-gallery'>
+          <div
+            className='item-image-gallery'
+            onMouseEnter={() => setIsImageHovered(true)}
+            onMouseLeave={() => setIsImageHovered(false)}
+          >
             <img key={`${item._id}-${currentImageIndex}`} className='item-gallery-image' src={getUploadUrl(currentImage)} alt={getItemLabel(item)} />
             {totalImages > 1 && (
               <>

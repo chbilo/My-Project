@@ -2,11 +2,23 @@ import { useContext, useEffect, useState } from 'react'
 import { AuthContext } from '../../contexts/AuthContext'
 import api, { getUploadUrl } from '../../api/axios'
 import AdminShell from './AdminShell'
-import { formatHebrewDate } from '../../utils/dateLabels'
+import { formatGregorianDate, formatHebrewCalendarDate, formatHebrewDate } from '../../utils/dateLabels'
 
 const labels = { pending: 'ממתינה לאישור', approved: 'אושרה', rejected: 'נדחתה', picked_up: 'נאספה', returned: 'הוחזרה', cancelled: 'בוטלה' }
 const actions = { pending: [['approved', 'אשר'], ['rejected', 'דחה']], approved: [['picked_up', 'סמן כנאספה']], picked_up: [['returned', 'סמן כהוחזרה']] }
 const date = (value) => formatHebrewDate(value)
+const eventDateLabel = (value) => {
+  if (!value) return ''
+  const gregorianDate = formatGregorianDate(value)
+  const hebrewDate = formatHebrewCalendarDate(value)
+  return hebrewDate ? `${gregorianDate} | ${hebrewDate}` : gregorianDate
+}
+const codeCollator = new Intl.Collator('he', { numeric: true, sensitivity: 'base' })
+const sortByItemCode = (items = []) => [...items].sort((left, right) => {
+  const leftCode = left.item?.code || left.item?.title || ''
+  const rightCode = right.item?.code || right.item?.title || ''
+  return codeCollator.compare(String(leftCode), String(rightCode))
+})
 const dateKey = (value) => {
   if (!value) return ''
   const parsedDate = new Date(value)
@@ -234,7 +246,7 @@ const AdminRentals = () => {
         {filteredRentals.map((rental) => <li key={rental._id} className='admin-rental-card'>
           <div className='order-header'>
             <div>
-              <h2>אירוע ב-{date(rental.eventDate)}</h2>
+              <h2>אירוע ב-{eventDateLabel(rental.eventDate)}</h2>
                 <p className='admin-rental-status'><strong>סטטוס:</strong> <span className={`status-badge status-${rental.status}`}>{labels[rental.status] || rental.status}</span></p>
             </div>
             <div className='admin-rental-actions'>
@@ -245,12 +257,14 @@ const AdminRentals = () => {
 
           {editingRentalId === rental._id ? (
             <form className='admin-form admin-rental-edit-form' onSubmit={(event) => saveEdit(event, rental)}>
-              <p><strong>תאריך אירוע:</strong> {date(rental.eventDate)}</p>
+              <p><strong>תאריך אירוע:</strong> {eventDateLabel(rental.eventDate)}</p>
               {rental.groups?.map((group, groupIndex) => (
                 <div key={`${rental._id}-${groupIndex}`} className='order-group'>
                   <p><strong>איסוף:</strong> {date(group.pickupDate)} | <strong>החזרה:</strong> {date(group.returnDate)}</p>
                   <ul className='order-items-list'>
-                    {group.items?.map((entry, itemIndex) => (
+                    {sortByItemCode(group.items)?.map((entry) => {
+                      const itemIndex = group.items.indexOf(entry)
+                      return (
                       !(removedEntriesByRental[rental._id] || []).includes(`${groupIndex}-${itemIndex}`) && <li key={`${entry.item?._id || entry.item}-${itemIndex}`} className='order-item-row'>
                         <div className='order-item-image-wrap'>
                           {entry.item?.images?.[0] && <img src={getUploadUrl(entry.item.images[0])} alt={entry.item.code || entry.item.title || 'פריט'} className='order-item-image' />}
@@ -269,7 +283,8 @@ const AdminRentals = () => {
                           <button type='button' className='admin-secondary-btn' onClick={() => removeEntry(rental._id, groupIndex, itemIndex)}>הורד מההזמנה</button>
                         </div>
                       </li>
-                    ))}
+                      )
+                    })}
                   </ul>
                 </div>
               ))}
@@ -339,21 +354,29 @@ const AdminRentals = () => {
                 {rental.user?.phone && <p><strong>טלפון:</strong> {rental.user.phone}</p>}
               </section>
 
-              {rental.groups?.map((group, index) => <div key={`${rental._id}-${index}`} className='order-group'>
-                <p><strong>איסוף:</strong> {date(group.pickupDate)} | <strong>החזרה:</strong> {date(group.returnDate)}</p>
-                <ul className='order-items-list'>{group.items?.map((entry) => <li key={entry.item?._id || entry.item} className='order-item-row'>
-                  <div className='order-item-image-wrap'>
-                    {entry.item?.images?.[0] && <img src={getUploadUrl(entry.item.images[0])} alt={entry.item.code || entry.item.title || 'פריט'} className='order-item-image' />}
-                  </div>
-                  <div className='order-item-text'>
-                    <h4>{entry.item?.code || entry.item?.title || 'פריט'}</h4>
-                    <p>{entry.item?.category}{entry.item?.subcategory && ` > ${entry.item.subcategory}`}</p>
-                    {entry.item?.size && <p>גודל: {entry.item.size}</p>}
-                    {entry.item?.material && <p>חומר: {entry.item.material}</p>}
-                    <p>כמות: {entry.quantity}</p>
-                  </div>
-                </li>)}</ul>
-              </div>)}
+              <details className='order-products-details'>
+                <summary>
+                  <span>רשימת מוצרים</span>
+                  <span>{rental.groups?.reduce((total, group) => total + (group.items?.length || 0), 0) || 0} פריטים</span>
+                </summary>
+                <div className='order-products-content'>
+                  {rental.groups?.map((group, index) => <div key={`${rental._id}-${index}`} className='order-group'>
+                    <p><strong>איסוף:</strong> {date(group.pickupDate)} | <strong>החזרה:</strong> {date(group.returnDate)}</p>
+                    <ul className='order-items-list'>{sortByItemCode(group.items)?.map((entry) => <li key={entry.item?._id || entry.item} className='order-item-row'>
+                      <div className='order-item-image-wrap'>
+                        {entry.item?.images?.[0] && <img src={getUploadUrl(entry.item.images[0])} alt={entry.item.code || entry.item.title || 'פריט'} className='order-item-image' />}
+                      </div>
+                      <div className='order-item-text'>
+                        <h4>{entry.item?.code || entry.item?.title || 'פריט'}</h4>
+                        <p>{entry.item?.category}{entry.item?.subcategory && ` > ${entry.item.subcategory}`}</p>
+                        {entry.item?.size && <p>גודל: {entry.item.size}</p>}
+                        {entry.item?.material && <p>חומר: {entry.item.material}</p>}
+                        <p>כמות: {entry.quantity}</p>
+                      </div>
+                    </li>)}</ul>
+                  </div>)}
+                </div>
+              </details>
             </>
           )}
         </li>)}

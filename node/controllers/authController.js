@@ -88,23 +88,38 @@ const resetPassword = async (req, res) => {
 
 const register = async (req, res) => {
   const { name, email, password, phone } = req.body
-  if (!name || !email || !password) {
+  if (typeof name !== 'string' || !name.trim() ||
+      typeof email !== 'string' || !email.trim() ||
+      typeof password !== 'string' || !password) {
     return res.status(400).json({ message: 'Name, email and password are required' })
   }
 
-  const duplicate = await User.findOne({ email }).lean()
+  const normalizedEmail = email.trim().toLowerCase()
+  if (!process.env.ACCESS_TOKEN_SECRET) {
+    return res.status(503).json({ message: 'Registration is temporarily unavailable' })
+  }
+
+  const duplicate = await User.findOne({ email: normalizedEmail }).lean()
   if (duplicate) {
-    return res.status(409).json({ message: 'Email already in use' })
+    return res.status(409).json({ message: 'כתובת המייל כבר רשומה. אפשר להתחבר או לאפס את הסיסמה.' })
   }
 
   const hashedPwd = await bcrypt.hash(password, 10)
-  const user = await User.create({
-    name,
-    email,
-    password: hashedPwd,
-    phone,
-    role: 'user'
-  })
+  let user
+  try {
+    user = await User.create({
+      name,
+      email: normalizedEmail,
+      password: hashedPwd,
+      phone,
+      role: 'user'
+    })
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'כתובת המייל כבר רשומה. אפשר להתחבר או לאפס את הסיסמה.' })
+    }
+    throw error
+  }
 
   const userInfo = {
     _id: user._id.toString(),
@@ -114,16 +129,17 @@ const register = async (req, res) => {
   }
   const accessToken = jwt.sign(userInfo, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '3h' })
 
-  res.status(201).json({ accessToken })
+  res.status(201).json({ accessToken, user: userInfo })
 }
 
 const login = async (req, res) => {
   const { email, password } = req.body
-  if (!email || !password) {
+  if (typeof email !== 'string' || !email.trim() ||
+      typeof password !== 'string' || !password) {
     return res.status(400).json({ message: 'Email and password are required' })
   }
 
-  const foundUser = await User.findOne({ email }).lean()
+  const foundUser = await User.findOne({ email: email.trim().toLowerCase() }).lean()
   if (!foundUser) {
     return res.status(401).json({ message: 'Unauthorized' })
   }
@@ -144,11 +160,14 @@ const login = async (req, res) => {
 
 const registerAdmin = async (req, res) => {
   const { name, email, password, phone } = req.body
-  if (!name || !email || !password) {
+  if (typeof name !== 'string' || !name.trim() ||
+      typeof email !== 'string' || !email.trim() ||
+      typeof password !== 'string' || !password) {
     return res.status(400).json({ message: 'Name, email and password are required' })
   }
 
-  const duplicate = await User.findOne({ email }).lean()
+  const normalizedEmail = email.trim().toLowerCase()
+  const duplicate = await User.findOne({ email: normalizedEmail }).lean()
   if (duplicate) {
     return res.status(409).json({ message: 'Email already in use' })
   }
@@ -156,7 +175,7 @@ const registerAdmin = async (req, res) => {
   const hashedPwd = await bcrypt.hash(password, 10)
   const user = await User.create({
     name,
-    email,
+    email: normalizedEmail,
     password: hashedPwd,
     phone,
     role: 'admin'

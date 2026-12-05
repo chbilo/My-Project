@@ -63,7 +63,11 @@ const AuthProvider = ({ children }) => {
         try {
             const response = await api.post('auth/register', data)
             saveToken(response.data.accessToken)
-            await fetchUser(response.data.accessToken)
+            if (response.data.user) {
+                setUser(response.data.user)
+            } else {
+                await fetchUser(response.data.accessToken)
+            }
             return response.data
         } catch (err) {
             const msg = err.response?.data?.message || err.message || 'שגיאת הרשמה'

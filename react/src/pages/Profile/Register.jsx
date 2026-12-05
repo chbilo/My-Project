@@ -1,20 +1,27 @@
 import { useContext, useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import addIcon from '../../assets/icons/add.gif'
 
 const Register = () => {
     const { register } = useContext(AuthContext)
     const [errTxt, setErrTxt] = useState('')
+    const [loading, setLoading] = useState(false)
+    const navigate = useNavigate()
 
     const handleSubmit = async (e) => {
         e.preventDefault()
         const form = new FormData(e.target)
         const data = Object.fromEntries(form.entries())
+        setErrTxt('')
+        setLoading(true)
         try {
             await register(data)
+            navigate('/')
         } catch (error) {
             setErrTxt(error.message)
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -46,7 +53,9 @@ const Register = () => {
                     טלפון
                     <input name='phone' type='tel' />
                 </label>
-                <button type='submit' className='auth-primary-button'>יצירת חשבון</button>
+                <button type='submit' className='auth-primary-button' disabled={loading}>
+                    {loading ? 'יוצר חשבון...' : 'יצירת חשבון'}
+                </button>
                 {errTxt && <p className='error-message' role='alert'>{errTxt}</p>}
                 <p className='auth-switch'>כבר יש לכם חשבון? <Link to='/profile/login'><img className='nav-dropdown-link-icon' src={addIcon} alt='' />להתחברות</Link></p>
             </form>

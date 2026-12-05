@@ -112,6 +112,7 @@ const getAllRentals = async (req, res) => {
     : { user: req.user._id }
 
   const rentals = await Rental.find(query)
+    .sort({ createdAt: -1 })
     .populate('user', 'name email phone')
     .populate('groups.items.item')
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import wheelchairIcon from '../assets/icons/wheelchair.gif'
 
 const settingClasses = {
     highContrast: 'accessibility-high-contrast',
@@ -80,11 +81,7 @@ const AccessibilityWidget = ({ isOpen, onToggle, onClose }) => {
                 aria-expanded={isOpen}
                 aria-controls='accessibility-panel'
             >
-                <svg viewBox='0 0 24 24' aria-hidden='true'>
-                    <circle cx='14.5' cy='4.5' r='2' />
-                    <circle cx='8' cy='17' r='4' />
-                    <path d='M12.5 8H9.8a3.1 3.1 0 0 0 0 6.2h4.1l2.2 4.1h3.1M13 8l1.2 4.3h3.2' />
-                </svg>
+                <img src={wheelchairIcon} alt='' aria-hidden='true' />
             </button>
 
             <section

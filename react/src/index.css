@@ -1711,7 +1711,6 @@ body.gallery-lightbox-open .chat-widget {
   border: 1px solid #e88aa5;
   border-radius: 50%;
   background: #fff0f5;
-  color: var(--teal-dark);
   box-shadow: 0 8px 22px rgba(201, 79, 120, .2);
   cursor: pointer;
   transition: transform .2s ease, background-color .2s ease;
@@ -1722,14 +1721,12 @@ body.gallery-lightbox-open .chat-widget {
   background: #fff;
 }
 
-.accessibility-launcher svg {
-  width: 40px;
-  height: 40px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
+.accessibility-launcher img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: hue-rotate(160deg) saturate(.72) brightness(1.15);
+  mix-blend-mode: multiply;
 }
 
 .accessibility-panel {

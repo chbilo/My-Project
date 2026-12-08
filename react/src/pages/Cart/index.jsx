@@ -188,7 +188,7 @@ const Cart = () => {
       clearCart()
       navigate('/my-orders', {
         state: {
-          successMessage: 'ההזמנה נשלחה בהצלחה וממתינה לאישור. כדי לאשר את ההזמנה, יש להתקשר אלינו למספר',
+          successMessage: 'ההזמנה נשלחה בהצלחה וממתינה לאישור. יש להתקשר לאישור בתוך 24 שעות למספר',
           showInspirationInvite: true,
           rentalCostBreakdown,
           totalRentalCost,

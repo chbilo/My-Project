@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api, { getUploadUrl } from '../../api/axios'
 import { CartContext } from '../../contexts/CartContext'
@@ -35,8 +35,10 @@ const Cart = () => {
   const [eventDate, setEventDate] = useState('')
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [showOrderReminder, setShowOrderReminder] = useState(false)
   const [error, setError] = useState('')
   const [unavailableItems, setUnavailableItems] = useState({})
+  const orderReminderDialogRef = useRef(null)
   const today = new Date().toISOString().split('T')[0]
   const cartCategories = [...new Set(items.map((item) => item.category))]
   const baseRentalCostBreakdown = ITEM_CATEGORIES
@@ -67,6 +69,14 @@ const Cart = () => {
         date: formatRentalDate(addDaysToDate(eventDate, category.name === 'מפות' ? 3 : 1))
       }))
     : []
+
+  useEffect(() => {
+    const dialog = orderReminderDialogRef.current
+    if (!dialog) return
+
+    if (showOrderReminder && !dialog.open) dialog.showModal()
+    if (!showOrderReminder && dialog.open) dialog.close()
+  }, [showOrderReminder])
 
   useEffect(() => {
     if (items.length === 0) {
@@ -136,7 +146,7 @@ const Cart = () => {
     return groups
   }
 
-  const handleSubmitOrder = async (e) => {
+  const handleSubmitOrder = (e) => {
     e.preventDefault()
     setError('')
 
@@ -160,6 +170,11 @@ const Cart = () => {
       return
     }
 
+    setShowOrderReminder(true)
+  }
+
+  const handleConfirmOrder = async () => {
+    setError('')
     setSubmitting(true)
     try {
       const availabilityResponse = await api.get('items', { params: { eventDate } })
@@ -371,6 +386,43 @@ const Cart = () => {
           </form>
         </section>
       )}
+      <dialog
+        ref={orderReminderDialogRef}
+        className='cart-order-reminder'
+        aria-labelledby='cart-order-reminder-title'
+        onCancel={() => setShowOrderReminder(false)}
+        onClose={() => setShowOrderReminder(false)}
+      >
+        <p className='cart-order-reminder-eyebrow'>רגע לפני ששולחים</p>
+        <h2 id='cart-order-reminder-title'>חשוב להתקשר לאישור ההזמנה!</h2>
+        <p className='cart-order-reminder-message'>
+          אחרי שליחת ההזמנה צריך להתקשר לגמ"ח למספר{' '}
+          <a href='tel:0527140236'>052-7140236</a>{' '}
+          ולקבל אישור בתוך <strong>24 שעות</strong>.
+        </p>
+        <p className='cart-order-reminder-warning'>
+          אם לא תתקשרו בתוך 24 שעות, ההזמנה תבוטל.
+        </p>
+        {error && <p className='error-message' role='alert'>{error}</p>}
+        <div className='cart-order-reminder-actions'>
+          <button
+            type='button'
+            className='cart-order-reminder-cancel'
+            onClick={() => setShowOrderReminder(false)}
+            disabled={submitting}
+          >
+            חזרה לעגלה
+          </button>
+          <button
+            type='button'
+            className='cart-order-reminder-confirm'
+            onClick={handleConfirmOrder}
+            disabled={submitting}
+          >
+            {submitting ? 'שולח...' : 'הבנתי, שלח הזמנה'}
+          </button>
+        </div>
+      </dialog>
     </main>
   )
 }

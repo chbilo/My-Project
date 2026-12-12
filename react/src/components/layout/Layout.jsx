@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import Header from './Header'
 import Chat from '../Chat'
+import ScheduleNotice from './ScheduleNotice'
 
 const Layout = () => {
     const { pathname } = useLocation()
@@ -17,6 +18,7 @@ const Layout = () => {
                 דלג לתוכן הראשי
             </a>
             <Header />
+            <ScheduleNotice />
             <div className='home-marquee' aria-label='השאלה לאירועים'>
                 <div className='home-marquee-track'>
                     <div className='home-marquee-group'>

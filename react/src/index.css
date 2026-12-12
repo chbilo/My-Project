@@ -2913,6 +2913,18 @@ html.accessibility-reduce-motion *::after {
   gap: 6px;
 }
 
+.cart-notice-message {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--teal);
+  border-radius: 8px;
+  background: #fffafd;
+  color: var(--ink);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
 .cart-checkout-form label.cart-terms-acceptance {
   flex-direction: row;
   align-items: center;

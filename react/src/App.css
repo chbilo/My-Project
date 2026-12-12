@@ -84,6 +84,22 @@
   cursor: pointer;
 }
 
+.admin-form .admin-notice-enabled {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.admin-form .admin-notice-enabled input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--teal);
+}
+
 .admin-form button {
   padding: 12px;
   background-color: #007bff;
@@ -854,6 +870,8 @@ body .admin-item-actions button.admin-delete-btn {
 .admin-home-page .admin-dashboard-card:nth-child(5)::before { content: '05'; }
 .admin-home-page .admin-dashboard-card:nth-child(7)::before { content: '07'; }
 .admin-home-page .admin-dashboard-card:nth-child(8)::before { content: '08'; }
+.admin-home-page .admin-dashboard-card:nth-child(9)::before { content: '09'; }
+.admin-home-page .admin-dashboard-card:nth-child(10)::before { content: '10'; }
 .admin-home-page .admin-dashboard-card:nth-child(6) {
   grid-column: span 2;
 }

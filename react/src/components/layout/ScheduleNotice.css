@@ -1,0 +1,78 @@
+.schedule-notice {
+  width: min(440px, calc(100% - 32px));
+  margin: auto;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 24px 70px rgba(23, 37, 43, .22);
+}
+
+.schedule-notice::backdrop {
+  background: rgba(15, 30, 34, .62);
+  backdrop-filter: blur(3px);
+}
+
+.schedule-notice h2 {
+  margin-bottom: 14px;
+  color: var(--teal-dark);
+  font-size: 25px;
+}
+
+.schedule-notice p {
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.schedule-notice-phones {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 4px 0 24px;
+}
+
+.schedule-notice-phones a {
+  color: var(--teal-dark);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.schedule-notice form {
+  margin: 0;
+}
+
+.schedule-notice button {
+  min-width: 120px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--teal);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.schedule-notice button:hover {
+  background: var(--teal-dark);
+}
+
+.schedule-notice button:focus-visible,
+.schedule-notice-phones a:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .schedule-notice {
+    padding: 26px 20px;
+  }
+}

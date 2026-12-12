@@ -20,6 +20,8 @@ import AdminNewItem from './pages/Admin/AdminNewItem'
 import AdminNewAdmin from './pages/Admin/AdminNewAdmin'
 import AdminInspirations from './pages/Admin/AdminInspirations'
 import AdminClosedDates from './pages/Admin/AdminClosedDates'
+import AdminSiteNotice from './pages/Admin/AdminSiteNotice'
+import AdminCartNotice from './pages/Admin/AdminCartNotice'
 import Cart from './pages/Cart/index'
 import MyOrders from './pages/MyOrders/index'
 import Gallery from './pages/Gallery/index'
@@ -65,6 +67,8 @@ function App() {
               <Route path='admins/new' element={<AdminNewAdmin />} />
               <Route path='inspirations' element={<AdminInspirations />} />
               <Route path='closed-dates' element={<AdminClosedDates />} />
+              <Route path='site-notice' element={<AdminSiteNotice />} />
+              <Route path='cart-notice' element={<AdminCartNotice />} />
             </Route>
           </Route>
         </Routes>

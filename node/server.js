@@ -21,6 +21,8 @@ app.use("/api/inspirations", require("./routes/inspirationRoute"))
 app.use("/api/rentals", require("./routes/rentalRoute"))
 app.use("/api/cart", require("./routes/cartRoute"))
 app.use("/api/closed-dates", require("./routes/closedDateRoute"))
+app.use("/api/site-notice", require("./routes/siteNoticeRoute"))
+app.use("/api/cart-notice", require("./routes/cartNoticeRoute"))
 app.use("/api/chat", require("./routes/chatRoute"))
 
 //routes

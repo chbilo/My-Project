@@ -37,6 +37,7 @@ const Cart = () => {
   const [submitting, setSubmitting] = useState(false)
   const [showOrderReminder, setShowOrderReminder] = useState(false)
   const [error, setError] = useState('')
+  const [cartNotice, setCartNotice] = useState('')
   const [unavailableItems, setUnavailableItems] = useState({})
   const orderReminderDialogRef = useRef(null)
   const today = new Date().toISOString().split('T')[0]
@@ -77,6 +78,23 @@ const Cart = () => {
     if (showOrderReminder && !dialog.open) dialog.showModal()
     if (!showOrderReminder && dialog.open) dialog.close()
   }, [showOrderReminder])
+
+  useEffect(() => {
+    let isActive = true
+    const loadCartNotice = async () => {
+      try {
+        const response = await api.get('cart-notice')
+        if (isActive && response.data.enabled) {
+          setCartNotice(response.data.message)
+        }
+      } catch (noticeError) {
+        console.error('Failed to load the cart notice', noticeError)
+      }
+    }
+
+    loadCartNotice()
+    return () => { isActive = false }
+  }, [])
 
   useEffect(() => {
     if (items.length === 0) {
@@ -353,6 +371,7 @@ const Cart = () => {
           </section>
           <form onSubmit={handleSubmitOrder} className='cart-checkout-form'>
             <label>תאריך אירוע<DatePicker value={eventDate} min={today} onChange={setEventDate} /></label>
+            {cartNotice && <p className='cart-notice-message' role='note'>{cartNotice}</p>}
             {eventDate && (
               <section className='cart-date-summary' aria-live='polite' aria-label='תאריכי איסוף והחזרה'>
                 <h3>מועדי איסוף והחזרה</h3>

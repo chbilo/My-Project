@@ -12,7 +12,9 @@ const cards = [
   { to: '/admin/items/new', title: 'מוצר חדש', text: 'הוספת מוצר חדש לקטלוג.' },
   { to: '/admin/admins/new', title: 'מנהל חדש', text: 'יצירת משתמש מנהל נוסף.' },
   { to: '/admin/inspirations', title: 'תמונות השראה', text: 'ניהול התמונות שמופיעות בגלריה.' },
-  { to: '/admin/closed-dates', title: 'ימים סגורים', text: 'ניהול ימים שבהם לא ניתן לבצע השאלות.' }
+  { to: '/admin/closed-dates', title: 'ימים סגורים', text: 'ניהול ימים שבהם לא ניתן לבצע השאלות.' },
+  { to: '/admin/site-notice', title: 'הודעה בפתיחת האתר', text: 'הגדרת כותרת, תוכן ותאריכי הצגה להודעה באתר.' },
+  { to: '/admin/cart-notice', title: 'הודעה בעמוד העגלה', text: 'הגדרת הודעה שתופיע מתחת ללוח השנה בעגלה.' }
 ]
 
 const AdminHome = () => {

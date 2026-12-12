@@ -12,6 +12,8 @@ const AdminShell = ({ title, description, children, className = '' }) => (
       <NavLink to='/admin/admins/new'>מנהל חדש</NavLink>
       <NavLink to='/admin/inspirations'>תמונות השראה</NavLink>
       <NavLink to='/admin/closed-dates'>ימים סגורים</NavLink>
+      <NavLink to='/admin/site-notice'>הודעה בפתיחת האתר</NavLink>
+      <NavLink to='/admin/cart-notice'>הודעה בעמוד העגלה</NavLink>
     </nav>
     <h1>{title}</h1>
     {description && <p>{description}</p>}

@@ -127,7 +127,7 @@ const register = async (req, res) => {
     email: user.email,
     role: user.role
   }
-  const accessToken = jwt.sign(userInfo, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '3h' })
+  const accessToken = jwt.sign(userInfo, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '24h' })
 
   res.status(201).json({ accessToken, user: userInfo })
 }
@@ -154,7 +154,7 @@ const login = async (req, res) => {
     role: foundUser.role
   }
 
-  const accessToken = jwt.sign(userInfo, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '3h' })
+  const accessToken = jwt.sign(userInfo, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '24h' })
   res.json({ accessToken })
 }
 
@@ -187,7 +187,7 @@ const registerAdmin = async (req, res) => {
     email: user.email,
     role: user.role
   }
-  const accessToken = jwt.sign(userInfo, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '3h' })
+  const accessToken = jwt.sign(userInfo, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '24h' })
 
   res.status(201).json({ accessToken })
 }
